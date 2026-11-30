@@ -99,11 +99,13 @@
         <div class="row"><button class="btn primary" type="submit">Check</button><span class="small muted">Commas or dots as decimal separator both work.</span></div>
       </form>
       <div class="out" aria-live="polite"></div>
-      <details class="sol"><summary>Show model solution</summary><div class="solbody">${solutionHtml}</div></details>
+      <p class="small muted solnote"${r.tries ? " hidden" : ""}>The model solution appears after your first check. Stuck? Enter your best guess and press Check.</p>
+      <details class="sol"${r.tries ? "" : " hidden"}><summary>Show model solution</summary><div class="solbody">${solutionHtml}</div></details>
     </div>`);
     const form = wrap.querySelector("form");
     const out = wrap.querySelector(".out");
     const det = wrap.querySelector("details");
+    const note = wrap.querySelector(".solnote");
     det.addEventListener("toggle", () => { if (det.open && !rec(id).solved) { rec(id).revealed = true; save(); } });
     form.addEventListener("submit", e => {
       e.preventDefault();
@@ -116,6 +118,8 @@
       if (res.every(x => x.status === "empty")) { out.innerHTML = `<div class="fb bad">Enter your result first.</div>`; return; }
       const rr = rec(id);
       rr.tries += 1;
+      det.hidden = false;   // the solution becomes available only after a real attempt
+      note.hidden = true;
       const allOk = res.every(x => x.status === "ok");
       if (allOk && !rr.solved) { rr.solved = true; rr.firstTry = rr.tries === 1 && !rr.revealed; rr.solvedAt = Date.now(); }
       res.filter(x => x.status === "diag").forEach(x => store.mistakes.push({ id, field: x.f.label, msg: x.msg, t: Date.now() }));
